@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYBER SMM | Premium Platform</title>
+  
+  <!-- Tailwind CSS Core Utilities for Layout Structural Safety -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts Connection -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  
+  <!-- Firebase Compatibility Layers -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+  <!-- QRCode.js Generation Utility Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #09090b;
+      --accent-crimson: #dc2626;
+      --accent-gold: #f59e0b;
+      --text-glow-crimson: 0 0 10px rgba(220, 38, 38, 0.6);
+      --text-glow-gold: 0 0 10px rgba(245, 158, 11, 0.6);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(220, 38, 38, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.08) 0px, transparent 50%);
+      color: #f4f4f5;
+    }
+
+    .cyber-font {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .glass-card {
+      background: rgba(15, 15, 20, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .glow-crimson {
+      box-shadow: 0 0 15px rgba(220, 38, 38, 0.4);
+    }
+    .glow-crimson:hover {
+      box-shadow: 0 0 25px rgba(220, 38, 38, 0.7);
+    }
+    
+    .glow-text-gold {
+      text-shadow: var(--text-glow-gold);
+    }
+
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    .status-dot, .status-line {
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-center p-0 sm:p-4 select-none relative">
+
+  <!-- ================= AUTHENTICATION OVERLAY LAYER ================= -->
+  <div id="auth-overlay" class="fixed inset-0 bg-[#09090b]/98 backdrop-blur-xl z-50 flex justify-center items-center p-4 hidden">
+    <div class="w-full max-w-md glass-card rounded-[24px] p-6 space-y-6 border border-zinc-800 relative">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-zinc-500 hover:text-white transition-all">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <div class="text-center space-y-2">
+        <div class="flex justify-center items-center gap-2">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_0_4px_rgba(220,38,38,0.5)]">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 17L12 22L22 17" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="cyber-font text-xl font-black tracking-wider text-white">NEXUS<span class="text-[#f59e0b] glow-text-gold">SMM</span></span>
+        </div>
+        <p id="auth-title" class="text-xs uppercase tracking-widest text-[#f59e0b] font-bold">Secure Access Initialization</p>
+        <p class="text-[11px] text-zinc-400">Authentication is required before pipeline clearance.</p>
+      </div>
+
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-bold text-zinc-400 uppercase">Access Identity (Email)</label>
+          <input type="email" id="auth-email" placeholder="agent@nexus.io" class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#f59e0b] transition-all">
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-bold text-zinc-400 uppercase">Cryptographic Key (Password)</label>
+          <input type="password" id="auth-password" placeholder="••••••••" class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#f59e0b] transition-all">
+        </div>
+        
+        <button onclick="handleAuthAction()" id="btn-auth-primary" class="w-full bg-[#dc2626] text-white font-bold text-xs uppercase tracking-widest py-4 rounded-xl shadow-[0_0_15px_rgba(220,38,38,0.3)] hover:scale-[1.01] active:scale-[0.99] transition-all mt-2">
+          Authenticate Session
+        </button>
+      </div>
+
+      <div class="text-center">
+        <button onclick="toggleAuthMode()" id="btn-auth-toggle" class="text-xs text-zinc-500 hover:text-zinc-300 transition-all underline decoration-zinc-700">
+          Need custom terminal matrix registration? Sign Up
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Screen Frame Layer Container -->
+  <div class="relative w-full max-w-md h-screen sm:h-[850px] bg-[#09090b] sm:rounded-[32px] sm:border-4 sm:border-zinc-800 shadow-2xl flex flex-col overflow-hidden">
+    
+    <!-- Top Global App Bar Header -->
+    <header class="w-full glass-card border-t-0 border-x-0 py-4 px-4 flex justify-between items-center z-20">
+      <div class="flex items-center gap-2">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_0_4px_rgba(220,38,38,0.5)]">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 17L12 22L22 17" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12L12 17L22 12" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="cyber-font text-lg font-black tracking-wider text-white">NEXUS<span class="text-[#f59e0b] glow-text-gold">SMM</span></span>
+      </div>
+      
+      <div class="flex items-center gap-2">
+        <!-- ================= WHATSAPP SUPPORT HEADER NODE ================= -->
+        <a href="https://nexus-smm-helpline.vercel.app/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#25D366]/10 border border-[#25D366]/30 text-[10px] font-bold text-[#25D366] hover:bg-[#25D366]/20 transition-all">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          SUPPORT
+        </a>
+        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-900/80 border border-zinc-800 text-[10px] font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-zinc-400 font-mono">SECURE</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main View Scroll Execution Sub-Container Layer -->
+    <main class="flex-1 overflow-y-auto pb-24 pt-4 px-4 space-y-4" id="view-container">
+      
+      <!-- ================= SCREEN 1: SERVICES DASHBOARD VIEW ================= -->
+      <section id="view-services" class="space-y-4">
+        <div class="mb-2 px-1">
+          <h2 class="cyber-font text-sm font-bold text-[#f59e0b] uppercase tracking-widest">Premium Allocation Matrix</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Select a deployment vector to open custom parameter settings dashboard.</p>
+        </div>
+
+        <!-- Service Cards -->
+        <div class="glass-card rounded-2xl p-5 border border-zinc-800/80 hover:border-[#f59e0b]/40 transition-all duration-300 cursor-pointer group" onclick="navigateToConfiguration('followers')">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-zinc-900/80 border border-zinc-800 flex items-center justify-center text-[#f59e0b] group-hover:scale-105 transition-all">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-base text-white">Instagram Followers</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">High-Retention Execution Layer</p>
+              </div>
+            </div>
+            <div class="text-right flex flex-col items-end gap-1">
+              <span class="cyber-font text-xs text-[#f59e0b] bg-[#f59e0b]/10 px-2.5 py-1 rounded-lg border border-[#f59e0b]/20">₹15 / 100</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-zinc-600 group-hover:text-white transition-all"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 border border-zinc-800/80 hover:border-[#f59e0b]/40 transition-all duration-300 cursor-pointer group" onclick="navigateToConfiguration('likes')">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-zinc-900/80 border border-zinc-800 flex items-center justify-center text-[#f59e0b] group-hover:scale-105 transition-all">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-base text-white">Instagram Likes</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">Instant Automated Alignment Match</p>
+              </div>
+            </div>
+            <div class="text-right flex flex-col items-end gap-1">
+              <span class="cyber-font text-xs text-[#f59e0b] bg-[#f59e0b]/10 px-2.5 py-1 rounded-lg border border-[#f59e0b]/20">₹10 / 100</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-zinc-600 group-hover:text-white transition-all"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 border border-zinc-800/80 hover:border-[#f59e0b]/40 transition-all duration-300 cursor-pointer group" onclick="navigateToConfiguration('views')">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-zinc-900/80 border border-zinc-800 flex items-center justify-center text-[#f59e0b] group-hover:scale-105 transition-all">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-base text-white">Instagram Views</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">High Speed Discovery Saturation</p>
+              </div>
+            </div>
+            <div class="text-right flex flex-col items-end gap-1">
+              <span class="cyber-font text-xs text-[#f59e0b] bg-[#f59e0b]/10 px-2.5 py-1 rounded-lg border border-[#f59e0b]/20">₹5 / 100</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-zinc-600 group-hover:text-white transition-all"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- APPLICATION MANUAL VIDEO TABS -->
+        <div class="glass-card rounded-2xl p-3 space-y-2 border border-zinc-800/60">
+          <div class="flex items-center gap-2 px-1">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            <span class="cyber-font text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Tutorial Vector: How To Use Platform</span>
+          </div>
+          <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-zinc-950 border border-zinc-900">
+            <!-- FIXED EMBED LINK FORMAT BELOW -->
+            <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/2SRuquiluUk" title="How to use the app" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SCREEN 2: DEDICATED INPUT CONFIGURATION SCREEN ================= -->
+      <section id="view-config" class="space-y-4 hidden">
+        <div class="flex items-center gap-3 mb-2 px-1">
+          <button onclick="navigateBackToServices()" class="w-8 h-8 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white transition-all">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <div>
+            <h2 id="cfg-screen-title" class="cyber-font text-sm font-bold text-[#f59e0b] uppercase tracking-widest">Configure Settings Matrix</h2>
+            <p class="text-[11px] text-zinc-400">Configure parameters for the selected architectural asset vector.</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <!-- Target URL Input -->
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-zinc-400 flex justify-between">
+              <span>Target Resource Link</span>
+              <span id="url-validation-msg" class="text-red-500 font-medium transition-all duration-200 opacity-0">Invalid URL Syntax</span>
+            </label>
+            <input type="text" id="input-url" oninput="validateUrlField()" placeholder="https://www.instagram.com/username" class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-[#f59e0b] transition-all">
+          </div>
+
+          <!-- Quantity Selection Framework Matrix -->
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-zinc-400 flex justify-between">
+              <span>Allocation Volume Quantum (Min: 100)</span>
+              <span id="qty-validation-msg" class="text-red-500 font-medium transition-all duration-200 opacity-0">Minimum quantity is 100</span>
+            </label>
+            <input type="number" id="input-quantity" value="1000" min="100" oninput="calculateRealtimePricing()" placeholder="Enter quantum (Min 100)" class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#f59e0b] transition-all font-mono">
+            
+            <!-- Quick Selection Chips -->
+            <div class="grid grid-cols-4 gap-2 pt-1">
+              <button onclick="applyQuantumChip(500)" class="bg-zinc-900 border border-zinc-800 text-xs font-semibold text-zinc-300 py-2 rounded-lg hover:border-zinc-600 active:bg-zinc-800 transition-all">+500</button>
+              <button onclick="applyQuantumChip(1000)" class="bg-zinc-900 border border-zinc-800 text-xs font-semibold text-zinc-300 py-2 rounded-lg hover:border-zinc-600 active:bg-zinc-800 transition-all">+1k</button>
+              <button onclick="applyQuantumChip(5000)" class="bg-zinc-900 border border-zinc-800 text-xs font-semibold text-zinc-300 py-2 rounded-lg hover:border-zinc-600 active:bg-zinc-800 transition-all">+5k</button>
+              <button onclick="applyQuantumChip(10000)" class="bg-zinc-900 border border-zinc-800 text-xs font-semibold text-zinc-300 py-2 rounded-lg hover:border-zinc-600 active:bg-zinc-800 transition-all">+10k</button>
+            </div>
+          </div>
+
+          <!-- Total Accounting Engine Board -->
+          <div class="bg-zinc-950/90 border border-zinc-800/80 rounded-xl p-4 flex justify-between items-center">
+            <div>
+              <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Aggregate Clearing Cost</div>
+              <div class="text-xs text-zinc-400 font-medium mt-0.5">Transactional Fee Included</div>
+            </div>
+            <div class="text-right">
+              <span id="price-display" class="cyber-font text-2xl font-black text-[#f59e0b] glow-text-gold">₹150.00</span>
+            </div>
+          </div>
+
+          <!-- Primary Direct Gateway Action Trigger -->
+          <button onclick="routeToPaymentPipeline()" class="w-full bg-[#dc2626] glow-crimson text-white font-bold text-sm uppercase tracking-widest py-4 rounded-xl transition-all duration-300 active:scale-[0.98] flex justify-center items-center gap-2">
+            <span>Proceed to Payment</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- ================= SCREEN 3: CHECKOUT / GATEWAY VIEW ================= -->
+      <section id="view-payment" class="space-y-4 hidden">
+        <div class="mb-2 px-1">
+          <h2 class="cyber-font text-sm font-bold text-[#f59e0b] uppercase tracking-widest">Unified Settlement Interface</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Real-time cryptographic decentralized clearing pipeline link matrix.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="text-xs font-bold text-zinc-400 uppercase tracking-wider border-b border-zinc-800 pb-2">Manifest Breakdown</div>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-zinc-500">Service Line Matrix</span><span id="summary-service" class="font-bold text-white capitalize">-</span></div>
+            <div class="flex justify-between"><span class="text-zinc-500">Quantum Volume Allocation</span><span id="summary-quantity" class="font-mono font-bold text-white">-</span></div>
+            <div class="flex flex-col gap-1 pt-1"><span class="text-zinc-500">Resource Routing Destination</span><span id="summary-url" class="font-mono text-zinc-400 break-all select-all bg-zinc-950 p-2 rounded border border-zinc-900 mt-0.5">-</span></div>
+          </div>
+          <div class="border-t border-zinc-800 pt-2 flex justify-between items-center">
+            <span class="text-xs font-bold text-white uppercase">Aggregate Clearing Ledger</span>
+            <span id="summary-amount" class="cyber-font text-base font-black text-[#f59e0b]">₹0.00</span>
+          </div>
+        </div>
+
+        <!-- QR Engine Interface -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col items-center text-center space-y-4 relative overflow-hidden">
+          <div class="text-[10px] font-bold text-zinc-400 bg-zinc-900 border border-zinc-800 px-3 py-1 rounded-full uppercase tracking-widest">Automated Indian Clearing Matrix (UPI)</div>
+          
+          <div class="p-3 bg-white rounded-2xl border-2 border-zinc-800" id="qr-wrapper">
+            <div id="qrcode" class="w-40 h-40 flex items-center justify-center bg-white"></div>
+          </div>
+
+          <button onclick="downloadQrMatrix()" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-zinc-300 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download QR Code
+          </button>
+
+          <div class="space-y-1 max-w-xs">
+            <p class="text-xs font-bold text-zinc-200">Execution Directives Vector</p>
+            <p class="text-[11px] text-zinc-400 leading-relaxed">Initialize node using GooglePay, PhonePe, Paytm or BHIM application frameworks. Transfer exact aggregate balance ledger configuration parameters.</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-zinc-400 flex justify-between">
+              <span>Banking Network UTR Log Sequence (12 Digits)</span>
+              <span id="utr-validation-msg" class="text-red-500 font-medium transition-all duration-200 opacity-0">12 Digits Required</span>
+            </label>
+            <input type="text" maxlength="12" id="input-utr" oninput="validateUtrField()" placeholder="e.g. 304958129481" class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-700 focus:outline-none focus:border-[#f59e0b] transition-all tracking-widest font-mono text-center">
+          </div>
+
+          <button onclick="commitOrderLogToFirebase()" id="btn-submit-order" class="w-full bg-[#f59e0b] text-zinc-950 font-black text-sm uppercase tracking-widest py-4 rounded-xl transition-all duration-300 active:scale-[0.98] flex justify-center items-center gap-2 shadow-[0_0_15px_rgba(245,158,11,0.2)]">
+            <span>Commit Manifest Registry</span>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- ================= SCREEN 4: ORDER HISTORY / LIVE DISPATCH VIEW ================= -->
+      <section id="view-track" class="space-y-4 hidden">
+        <div class="mb-2 px-1">
+          <h2 class="cyber-font text-sm font-bold text-[#f59e0b] uppercase tracking-widest">Telemetry Tracker Protocol</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Realtime monitoring array interface tracking data allocation packets via network sockets.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="relative">
+            <input type="text" id="input-search-query" placeholder="Enter Destination Link or Reference ID" class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl pl-4 pr-12 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-[#f59e0b] transition-all">
+            <button onclick="executeTelemetryLiveLookup()" class="absolute right-2 top-2 w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-[#f59e0b] hover:border-zinc-600 transition-all">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="telemetry-results-wrapper" class="space-y-4">
+          <div class="text-center py-12 text-zinc-600 space-y-2">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto opacity-30"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+            <p class="text-xs font-semibold uppercase tracking-wider">Awaiting Telemetry Query Link Vector</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Global App Absolute Processing Feedback Overlay Frame Layer -->
+    <div id="global-processing-layer" class="absolute inset-0 bg-[#09090b]/95 backdrop-filter backdrop-blur-md z-50 flex flex-col justify-center items-center space-y-4 hidden opacity-0 transition-opacity duration-300">
+      <div id="processing-animation-node" class="relative w-16 h-16 flex items-center justify-center">
+        <div class="absolute inset-0 border-4 border-zinc-900 rounded-full"></div>
+        <div class="absolute inset-0 border-4 border-t-[#dc2626] border-r-[#f59e0b] rounded-full animate-spin"></div>
+      </div>
+      <div class="text-center space-y-1">
+        <h3 id="processing-header-node" class="cyber-font text-sm font-bold text-white uppercase tracking-widest">Committing Vector Stream</h3>
+        <p id="processing-subtitle-node" class="text-xs text-zinc-400 px-8">Synchronizing ledger entry endpoints with standard state consensus layers.</p>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Dock Engine Infrastructure Layout -->
+    <nav class="absolute bottom-0 left-0 right-0 h-20 glass-card border-b-0 border-x-0 grid grid-cols-3 z-20 px-2">
+      <!-- Nav Button: Services -->
+      <button onclick="switchViewEngine('services')" id="nav-btn-services" class="flex flex-col justify-center items-center gap-1.5 text-[#f59e0b] border-t-2 border-[#f59e0b] transition-all duration-200">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="text-[10px] font-bold uppercase tracking-wider">Services</span>
+      </button>
+
+      <!-- Nav Button: Payment -->
+      <button id="nav-btn-payment" class="flex flex-col justify-center items-center gap-1.5 text-zinc-600 border-t-2 border-transparent transition-all duration-200 opacity-40 cursor-not-allowed">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span class="text-[10px] font-bold uppercase tracking-wider">Gateway</span>
+      </button>
+
+      <!-- Nav Button: Track -->
+      <button onclick="switchViewEngine('track')" id="nav-btn-track" class="flex flex-col justify-center items-center gap-1.5 text-zinc-500 border-t-2 border-transparent transition-all duration-200">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <span class="text-[10px] font-bold uppercase tracking-wider">Telemetry</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- Realtime SMM Script Logic Configuration Engine -->
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDx4Op4Z93ut30pIfnmSqW8EB4yrb772XA",
+      authDomain: "tiger-8249f.firebaseapp.com",
+      databaseURL: "https://tiger-8249f-default-rtdb.firebaseio.com",
+      projectId: "tiger-8249f",
+      storageBucket: "tiger-8249f.firebasestorage.app",
+      messagingSenderId: "1008257292905",
+      appId: "1:1008257292905:web:909e2557b73c89f4ee60f8"
+    };
+
+    let app, rtdb, auth;
+    let currentUserInstance = null;
+
+    try {
+      app = firebase.initializeApp(firebaseConfig);
+      rtdb = firebase.database();
+      auth = firebase.auth();
+    } catch (e) {
+      console.warn("Database pipeline interface connectivity issue: ", e);
+    }
+
+    // UPDATED PRICING MATRIX RATIO VALUES: (Cost per single unit structure -> Rate / 100)
+    const RATES = { 
+      followers: 0.15, // 15 rupees per 100 units
+      likes: 0.10,     // 10 rupees per 100 units
+      views: 0.05      // 5 rupees per 100 units
+    };
+
+    const REGEX_PATTERNS = {
+      url: /^(https?:\/\/)?(www\.)?(instagram\.com)\/[a-zA-Z0-9_\-\.]+\/?/i,
+      utr: /^\d{12}$/
+    };
+
+    let activeState = {
+      currentView: 'services',
+      selectedService: 'followers',
+      calculatedAmount: 150.00,
+      qrInstance: null,
+      isAuthModeLogin: true,
+      hasValidSetup: false
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      calculateRealtimePricing();
+      evaluateGatewayPermissionState();
+      
+      if(auth) {
+        auth.onAuthStateChanged(user => {
+          if (user) {
+            currentUserInstance = user;
+            document.getElementById('auth-overlay').classList.add('hidden');
+            evaluateGatewayPermissionState();
+          } else {
+            currentUserInstance = null;
+          }
+        });
+      }
+    });
+
+    function closeAuthModal() {
+      document.getElementById('auth-overlay').classList.add('hidden');
+    }
+
+    function toggleAuthMode() {
+      activeState.isAuthModeLogin = !activeState.isAuthModeLogin;
+      const titleEl = document.getElementById('auth-title');
+      const primaryBtn = document.getElementById('btn-auth-primary');
+      const toggleBtn = document.getElementById('btn-auth-toggle');
+
+      if (activeState.isAuthModeLogin) {
+        titleEl.innerText = "Secure Access Initialization";
+        primaryBtn.innerText = "Authenticate Session";
+        toggleBtn.innerText = "Need custom terminal matrix registration? Sign Up";
+      } else {
+        titleEl.innerText = "Register Node Profile Credentials";
+        primaryBtn.innerText = "Generate Node Vector";
+        toggleBtn.innerText = "Already registered across the array? Log In";
+      }
+    }
+
+    function handleAuthAction() {
+      const email = document.getElementById('auth-email').value;
+      const password = document.getElementById('auth-password').value;
+
+      if(!email || !password) {
+        alert("Please completely satisfy authorization parameter structures.");
+        return;
+      }
+
+      toggleGlobalAnimationOverlay(true, "Processing Node Sync", "Validating identity vectors with system matrix...");
+
+      if (auth) {
+        if (activeState.isAuthModeLogin) {
+          auth.signInWithEmailAndPassword(email, password)
+            .then((res) => {
+              currentUserInstance = res.user;
+              toggleGlobalAnimationOverlay(false);
+              document.getElementById('auth-overlay').classList.add('hidden');
+              routeToPaymentPipeline(); 
+            })
+            .catch(err => { toggleGlobalAnimationOverlay(false); alert(`Auth Exception: ${err.message}`); });
+        } else {
+          auth.createUserWithEmailAndPassword(email, password)
+            .then((res) => {
+              currentUserInstance = res.user;
+              toggleGlobalAnimationOverlay(false);
+              document.getElementById('auth-overlay').classList.add('hidden');
+              routeToPaymentPipeline(); 
+            })
+            .catch(err => { toggleGlobalAnimationOverlay(false); alert(`Auth Exception: ${err.message}`); });
+        }
+      } else {
+        setTimeout(() => {
+          currentUserInstance = { email: email };
+          toggleGlobalAnimationOverlay(false);
+          document.getElementById('auth-overlay').classList.add('hidden');
+          routeToPaymentPipeline();
+        }, 1200);
+      }
+    }
+
+    // Multi-Screen UX Navigator: Triggers Dedicated Sub-Screen Configuration Layer
+    function navigateToConfiguration(serviceKey) {
+      activeState.selectedService = serviceKey;
+      
+      const titleMapping = {
+        followers: 'Configure: Followers Matrix (₹15/100)',
+        likes: 'Configure: Likes Matrix (₹10/100)',
+        views: 'Configure: Views Matrix (₹5/100)'
+      };
+      document.getElementById('cfg-screen-title').innerText = titleMapping[serviceKey];
+      
+      // Toggle active structural frames cleanly
+      document.getElementById('view-services').classList.add('hidden');
+      document.getElementById('view-config').classList.remove('hidden');
+      
+      calculateRealtimePricing();
+    }
+
+    function navigateBackToServices() {
+      document.getElementById('view-config').classList.add('hidden');
+      document.getElementById('view-services').classList.remove('hidden');
+      activeState.currentView = 'services';
+    }
+
+    function evaluateGatewayPermissionState() {
+      const urlInput = document.getElementById('input-url').value;
+      const qtyInput = parseInt(document.getElementById('input-quantity').value);
+
+      const isUrlValid = REGEX_PATTERNS.url.test(urlInput);
+      const isQtyValid = !isNaN(qtyInput) && qtyInput >= 100;
+
+      const gatewayBtn = document.getElementById('nav-btn-payment');
+
+      if (isUrlValid && isQtyValid) {
+        activeState.hasValidSetup = true;
+        gatewayBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+        gatewayBtn.classList.add('text-zinc-500');
+        gatewayBtn.setAttribute('onclick', "switchViewEngine('payment')");
+      } else {
+        activeState.hasValidSetup = false;
+        gatewayBtn.classList.add('opacity-40', 'cursor-not-allowed');
+        gatewayBtn.classList.remove('text-[#f59e0b]', 'text-zinc-500');
+        gatewayBtn.style.borderColor = 'transparent';
+        gatewayBtn.removeAttribute('onclick');
+      }
+    }
+
+    function switchViewEngine(targetView) {
+      if (targetView === 'payment' && !activeState.hasValidSetup) return; 
+
+      if (targetView === 'payment') {
+        routeToPaymentPipeline();
+        return;
+      }
+
+      // Hide all dynamic components except navigation rules
+      document.getElementById('view-config').classList.add('hidden');
+      
+      const viewList = ['services', 'payment', 'track'];
+      viewList.forEach(view => {
+        const viewEl = document.getElementById(`view-${view}`);
+        const navBtn = document.getElementById(`nav-btn-${view}`);
+        
+        if (view === targetView) {
+          viewEl.classList.remove('hidden');
+          navBtn.classList.remove('text-zinc-500');
+          navBtn.classList.add('text-[#f59e0b]');
+          navBtn.style.borderColor = '#f59e0b';
+        } else {
+          viewEl.classList.add('hidden');
+          navBtn.classList.remove('text-[#f59e0b]');
+          if(view === 'payment' && !activeState.hasValidSetup) {
+             // Retain layouts
+          } else {
+             navBtn.classList.add('text-zinc-500');
+             navBtn.style.borderColor = 'transparent';
+          }
+        }
+      });
+      activeState.currentView = targetView;
+    }
+
+    function calculateRealtimePricing() {
+      const inputQtyEl = document.getElementById('input-quantity');
+      let qty = parseInt(inputQtyEl.value);
+      if (isNaN(qty) || qty < 0) qty = 0;
+      
+      // Calculate rate using specified quantum equations smoothly
+      const multiplier = RATES[activeState.selectedService];
+      const grandTotal = qty * multiplier;
+      
+      activeState.calculatedAmount = grandTotal;
+      document.getElementById('price-display').innerText = `₹${grandTotal.toFixed(2)}`;
+
+      validateQtyField();
+      evaluateGatewayPermissionState();
+    }
+
+    function applyQuantumChip(volumeValue) {
+      const inputQtyEl = document.getElementById('input-quantity');
+      inputQtyEl.value = volumeValue;
+      calculateRealtimePricing();
+    }
+
+    function validateUrlField() {
+      const urlInput = document.getElementById('input-url');
+      const errorMsg = document.getElementById('url-validation-msg');
+      const isValid = REGEX_PATTERNS.url.test(urlInput.value);
+      
+      if (urlInput.value === "" || isValid) {
+        errorMsg.classList.add('opacity-0');
+        urlInput.classList.remove('border-red-500');
+      } else {
+        errorMsg.classList.remove('opacity-0');
+        urlInput.classList.add('border-red-500');
+      }
+      evaluateGatewayPermissionState();
+    }
+
+    function validateQtyField() {
+      const qtyInput = document.getElementById('input-quantity');
+      const errorMsg = document.getElementById('qty-validation-msg');
+      const qtyVal = parseInt(qtyInput.value);
+
+      if (isNaN(qtyVal) || qtyVal < 100) {
+        errorMsg.classList.remove('opacity-0');
+        qtyInput.classList.add('border-red-500');
+        return false;
+      } else {
+        errorMsg.classList.add('opacity-0');
+        qtyInput.classList.remove('border-red-500');
+        return true;
+      }
+    }
+
+    function validateUtrField() {
+      const utrInput = document.getElementById('input-utr');
+      const errorMsg = document.getElementById('utr-validation-msg');
+      const isValid = REGEX_PATTERNS.utr.test(utrInput.value);
+      
+      if (utrInput.value === "" || isValid) {
+        errorMsg.classList.add('opacity-0');
+        utrInput.classList.remove('border-red-500');
+        return true;
+      } else {
+        errorMsg.classList.remove('opacity-0');
+        utrInput.classList.add('border-red-500');
+        return false;
+      }
+    }
+
+    function routeToPaymentPipeline() {
+      const urlInput = document.getElementById('input-url');
+      const qtyInput = document.getElementById('input-quantity');
+      
+      const isUrlValid = REGEX_PATTERNS.url.test(urlInput.value);
+      const isQtyValid = parseInt(qtyInput.value) >= 100;
+
+      if (!isUrlValid) {
+        urlInput.classList.add('border-red-500');
+        document.getElementById('url-validation-msg').classList.remove('opacity-0');
+        urlInput.focus();
+        return;
+      }
+      if (!isQtyValid) {
+        qtyInput.classList.add('border-red-500');
+        document.getElementById('qty-validation-msg').classList.remove('opacity-0');
+        qtyInput.focus();
+        return;
+      }
+
+      // ================= CONDITIONAL IDENTITY VALIDATION TRIGGER LAYER =================
+      if (!currentUserInstance) {
+        document.getElementById('auth-overlay').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('summary-service').innerText = activeState.selectedService;
+      document.getElementById('summary-quantity').innerText = parseInt(qtyInput.value).toLocaleString('en-IN');
+      document.getElementById('summary-url').innerText = urlInput.value;
+      document.getElementById('summary-amount').innerText = `₹${activeState.calculatedAmount.toFixed(2)}`;
+
+      const qrTargetString = `upi://pay?pa=BHARATPE2X0E0R1U7S79804@unitype&pn=SMM%20Panel&am=${activeState.calculatedAmount.toFixed(2)}&cu=INR`;
+      const qrDisplayContainer = document.getElementById("qrcode");
+      qrDisplayContainer.innerHTML = ""; 
+      
+      activeState.qrInstance = new QRCode(qrDisplayContainer, {
+        text: qrTargetString,
+        width: 160,
+        height: 160,
+        colorDark : "#09090b",
+        colorLight : "#ffffff",
+        correctLevel : QRCode.CorrectLevel.M
+      });
+
+      document.getElementById('view-config').classList.add('hidden');
+      
+      const viewList = ['services', 'payment', 'track'];
+      viewList.forEach(view => {
+        const viewEl = document.getElementById(`view-${view}`);
+        const navBtn = document.getElementById(`nav-btn-${view}`);
+        if (view === 'payment') {
+          viewEl.classList.remove('hidden');
+          navBtn.classList.remove('text-zinc-500');
+          navBtn.classList.add('text-[#f59e0b]');
+          navBtn.style.borderColor = '#f59e0b';
+        } else {
+          viewEl.classList.add('hidden');
+          navBtn.classList.remove('text-[#f59e0b]');
+          navBtn.classList.add('text-zinc-500');
+          navBtn.style.borderColor = 'transparent';
+        }
+      });
+      activeState.currentView = 'payment';
+    }
+
+    function downloadQrMatrix() {
+      const qrImg = document.querySelector('#qrcode img');
+      if (qrImg) {
+        const publicAnchor = document.createElement('a');
+        publicAnchor.href = qrImg.src;
+        publicAnchor.download = `NEXUS-GATEWAY-VECTOR-${Date.now()}.png`;
+        document.body.appendChild(publicAnchor);
+        publicAnchor.click();
+        document.body.removeChild(publicAnchor);
+      } else {
+        alert("QR Allocation frame not found. Please refresh engine pipeline.");
+      }
+    }
+
+    function generateAlphaUniqueOrderId() {
+      const blockChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let trackingOutput = '';
+      for (let indexVal = 0; indexVal < 6; indexVal++) {
+        trackingOutput += blockChars.charAt(Math.floor(Math.random() * blockChars.length));
+      }
+      return `ORD-${trackingOutput}`;
+    }
+
+    function toggleGlobalAnimationOverlay(showFlag, headline = "", description = "") {
+      const layerEl = document.getElementById('global-processing-layer');
+      if (showFlag) {
+        document.getElementById('processing-header-node').innerText = headline;
+        document.getElementById('processing-subtitle-node').innerText = description;
+        layerEl.classList.remove('hidden');
+        setTimeout(() => layerEl.classList.remove('opacity-0'), 10);
+      } else {
+        layerEl.classList.add('opacity-0');
+        setTimeout(() => layerEl.classList.add('hidden'), 300);
+      }
+    }
+
+    function commitOrderLogToFirebase() {
+      const utrValue = document.getElementById('input-utr').value;
+      const isUtrValid = REGEX_PATTERNS.utr.test(utrValue);
+
+      if (!isUtrValid) {
+        document.getElementById('input-utr').classList.add('border-red-500');
+        document.getElementById('utr-validation-msg').classList.remove('opacity-0');
+        document.getElementById('input-utr').focus();
+        return;
+      }
+
+      const generatedOrderId = generateAlphaUniqueOrderId();
+      const payloadPayload = {
+        orderId: generatedOrderId,
+        instagramUrl: document.getElementById('input-url').value,
+        serviceType: activeState.selectedService,
+        quantity: parseInt(document.getElementById('input-quantity').value),
+        amountPaid: activeState.calculatedAmount,
+        utrNumber: utrValue,
+        paymentStatus: "Pending_Verification",
+        orderStatus: "Pending",
+        timestamp: Date.now(),
+        userEmail: currentUserInstance ? currentUserInstance.email : "guest_vector"
+      };
+
+      toggleGlobalAnimationOverlay(true, "Registering Node", "Uploading verification log variables to remote consensus servers...");
+
+      if (rtdb) {
+        rtdb.ref('smm_orders/' + generatedOrderId).set(payloadPayload)
+          .then(() => handleSuccessTransactionCallback(generatedOrderId))
+          .catch((error) => handleFailedTransactionCallback(error));
+      } else {
+        setTimeout(() => {
+          handleSuccessTransactionCallback(generatedOrderId);
+        }, 1500);
+      }
+    }
+
+    function handleSuccessTransactionCallback(generatedOrderId) {
+      toggleGlobalAnimationOverlay(true, "Transaction Verified", `Manifest logged successfully Node ID: ${generatedOrderId}`);
+      
+      setTimeout(() => {
+        toggleGlobalAnimationOverlay(false);
+        document.getElementById('input-url').value = "";
+        document.getElementById('input-utr').value = "";
+        document.getElementById('input-search-query').value = generatedOrderId;
+        
+        evaluateGatewayPermissionState();
+        switchViewEngine('track');
+        executeTelemetryLiveLookup();
+      }, 3500);
+    }
+
+    function handleFailedTransactionCallback(error) {
+      toggleGlobalAnimationOverlay(false);
+      alert(`Database Node Mismatch Exception: ${error.message}`);
+    }
+
+    function executeTelemetryLiveLookup() {
+      const searchString = document.getElementById('input-search-query').value.trim();
+      const outputContainer = document.getElementById('telemetry-results-wrapper');
+      
+      if (!searchString) return;
+
+      outputContainer.innerHTML = `
+        <div class="text-center py-8 text-zinc-400">
+          <div class="inline-block animate-spin rounded-full h-5 w-5 border-2 border-t-transparent border-[#f59e0b] mb-2"></div>
+          <p class="text-xs uppercase tracking-widest font-mono">Querying Node Arrays...</p>
+        </div>`;
+
+      if (rtdb) {
+        rtdb.ref('smm_orders').once('value')
+          .then((snapshot) => {
+            const registryData = snapshot.val();
+            let matches = [];
+            
+            if (registryData) {
+              Object.keys(registryData).forEach(key => {
+                const item = registryData[key];
+                if (item.orderId === searchString || (item.instagramUrl && item.instagramUrl.includes(searchString))) {
+                  matches.push(item);
+                }
+              });
+            }
+            renderTelemetryBlocks(matches);
+          })
+          .catch(() => {
+            renderTelemetryBlocks([]);
+          });
+      } else {
+        setTimeout(() => {
+          renderTelemetryBlocks([]);
+        }, 800);
+      }
+    }
+
+    function renderTelemetryBlocks(recordsList) {
+      const outputContainer = document.getElementById('telemetry-results-wrapper');
+      outputContainer.innerHTML = "";
+
+      if (recordsList.length === 0) {
+        outputContainer.innerHTML = `
+          <div class="glass-card rounded-2xl p-6 text-center text-zinc-500 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-zinc-400">No Vector Coordinates Matched</p>
+            <p class="text-[11px] text-zinc-600">The query lookup values are unrecognized across known deployment segments.</p>
+          </div>`;
+        return;
+      }
+
+      recordsList.sort((firstNode, secondNode) => secondNode.timestamp - firstNode.timestamp).forEach(record => {
+        const dateString = new Date(record.timestamp).toLocaleString('en-IN', { hour12: true });
+        
+        let checkColor = 'bg-zinc-800', trackColor = 'bg-zinc-800', finishColor = 'bg-zinc-800';
+        let lineOne = 'bg-zinc-800', lineTwo = 'bg-zinc-800';
+
+        if (record.orderStatus === "Pending") {
+          checkColor = "bg-[#f59e0b] shadow-[0_0_10px_rgba(245,158,11,0.5)]";
+        } else if (record.orderStatus === "In_Progress") {
+          checkColor = "bg-[#f59e0b]"; lineOne = "bg-[#f59e0b]";
+          trackColor = "bg-[#dc2626] shadow-[0_0_10px_rgba(220,38,38,0.5)]";
+        } else if (record.orderStatus === "Completed") {
+          checkColor = "bg-[#f59e0b]"; lineOne = "bg-[#f59e0b]";
+          trackColor = "bg-[#f59e0b]"; lineTwo = "bg-emerald-500";
+          finishColor = "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]";
+        }
+
+        const blockNode = document.createElement('div');
+        blockNode.className = "glass-card rounded-2xl p-4 space-y-4 relative border-l-2 border-l-[#f59e0b]";
+        blockNode.innerHTML = `
+          <div class="flex justify-between items-start border-b border-zinc-800 pb-2">
+            <div>
+              <div class="cyber-font text-xs font-bold text-white tracking-wide">${record.orderId}</div>
+              <div class="text-[10px] text-zinc-500 mt-0.5">${dateString}</div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded border border-zinc-800 bg-zinc-950 text-zinc-400 font-mono capitalize">${record.serviceType}</span>
+          </div>
+
+          <div class="space-y-1">
+            <div class="text-[10px] uppercase font-bold text-zinc-500 tracking-wider">Destination Interface</div>
+            <div class="text-xs text-zinc-300 font-mono break-all bg-zinc-950/40 p-1.5 rounded border border-zinc-900/60">${record.instagramUrl}</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs border-b border-zinc-900 pb-3">
+            <div><span class="text-zinc-500 block text-[10px] uppercase tracking-wider">Allocation Size</span><span class="font-mono font-bold text-white">${record.quantity}</span></div>
+            <div><span class="text-zinc-500 block text-[10px] uppercase tracking-wider">Settlement Cost</span><span class="font-mono font-bold text-[#f59e0b]">₹${record.amountPaid.toFixed(2)}</span></div>
+          </div>
+
+          <div class="pt-2">
+            <div class="flex justify-between items-center relative w-full px-4">
+              <div class="absolute top-2 left-6 right-6 h-0.5 bg-zinc-900 z-0">
+                <div class="absolute inset-y-0 left-0 w-1/2 ${lineOne} transition-all"></div>
+                <div class="absolute inset-y-0 right-0 w-1/2 ${lineTwo} transition-all"></div>
+              </div>
+              
+              <div class="z-10 flex flex-col items-center gap-1">
+                <div class="w-4 h-4 rounded-full ${checkColor} status-dot"></div>
+                <span class="text-[9px] text-zinc-400 font-bold uppercase tracking-tighter">Verification</span>
+              </div>
+              
+              <div class="z-10 flex flex-col items-center gap-1">
+                <div class="w-4 h-4 rounded-full ${trackColor} status-dot"></div>
+                <span class="text-[9px] text-zinc-400 font-bold uppercase tracking-tighter">Processing</span>
+              </div>
+              
+              <div class="z-10 flex flex-col items-center gap-1">
+                <div class="w-4 h-4 rounded-full ${finishColor} status-dot"></div>
+                <span class="text-[9px] text-zinc-400 font-bold uppercase tracking-tighter">Dispatched</span>
+              </div>
+            </div>
+          </div>
+        `;
+        outputContainer.appendChild(blockNode);
+      });
+    }
+  </script>
+</body>
+</html>
